@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2440">
+<title>NAGOYA DAY 01 · 2026.12.12</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <b>NAGOYA DAY 01</b><span class="muted">2026.12.12 SAT · 10:30–20:30+</span>
+    <span id="pct" class="pct">0%</span>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div id="next" class="next" aria-live="polite"></div>
+</header>
+
+<main>
+  <section id="sec-map" aria-label="전체 지도">
+    <div id="map"></div>
+    <div id="legend" class="legend"></div>
+    <p class="note">선은 방문 순서 안내선이며 실제 경로가 아닙니다. 경로는 각 구간의 <b>길찾기</b>로 확인하세요.</p>
+  </section>
+
+  <section id="sec-sum" class="sum" aria-label="여행 요약"></section>
+
+  <section id="sec-tl" aria-label="타임라인">
+    <h2>타임라인 <small>이름을 누르면 상세</small></h2>
+    <ol id="tl" class="tl"></ol>
+  </section>
+
+  <section id="sec-pl" aria-label="장소 정보">
+    <h2>장소 정보</h2>
+    <div id="pl"></div>
+  </section>
+
+  <section id="sec-ck" aria-label="체크리스트">
+    <h2>여행 전 준비</h2>
+    <ul id="prep" class="ck"></ul>
+    <h2>여행 당일 <small>타임라인 체크와 연동</small></h2>
+    <ul id="day" class="ck"></ul>
+    <button id="reset" class="reset" type="button">체크 전체 초기화</button>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="섹션 이동">
+  <a href="#sec-map">🗺️<span>지도</span></a>
+  <a href="#sec-tl">🕒<span>타임라인</span></a>
+  <a href="#sec-pl">📍<span>장소</span></a>
+  <a href="#sec-ck">☑️<span>체크</span></a>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
