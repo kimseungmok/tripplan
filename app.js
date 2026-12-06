@@ -15,7 +15,8 @@
   const dirUrl = (from, to, mode) => 'https://www.google.com/maps/dir/?api=1' +
     (from ? `&origin=${enc(P[from].q)}` : '') + `&destination=${enc(P[to].q)}` +
     `&travelmode=${mode === 'walk' ? 'walking' : 'transit'}`;
-  const modeTxt = (m) => (m === 'walk' ? '🚶 도보' : '🚇 대중교통');
+  const modeTxt = (m) => (m === 'walk' ? '🚶' : '🚇 지하철');
+  const rideTxt = (mv) => (mv.steps || []).find((t) => t.startsWith('🚇')) || '';
   const timeTxt = (s) => (s.end ? `${s.start}–${s.end}` : s.start);
   const prevPlace = (i) => S[i].move.from || S[i - 1].place;
   const dirBtn = (s) => `<a class="btn sm" target="_blank" rel="noopener" href="${dirUrl(s.move.from, s.place, s.move.mode)}">길찾기</a>`;
@@ -50,12 +51,17 @@
     maxZoom: 19, attribution: '© OpenStreetMap'
   }).addTo(map);
 
-  S.forEach((s, i) => {
+  // 도보 = 실제 보행 경로(실선), 지하철 = 경유역 연결(굵은 점선) — routes.js
+  S.forEach((s) => {
     if (!s.move) return;
-    const a = P[prevPlace(i)], b = P[s.place];
-    L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
-      color: T.segColors[s.move.seg], weight: 4, opacity: 0.85, dashArray: s.optional ? '6 7' : null
-    }).addTo(map);
+    const color = T.segColors[s.move.seg];
+    window.ROUTES[s.move.seg].forEach((r) => {
+      const sub = r.t === 'sub';
+      L.polyline(r.path, { color, weight: sub ? 6 : 4, opacity: 0.9, lineCap: 'round',
+        dashArray: sub ? '1 9' : s.optional ? '6 7' : null }).addTo(map);
+      if (sub) r.path.forEach((ll, k) => L.circleMarker(ll, { radius: 4, color, weight: 2, fillColor: '#fff', fillOpacity: 1 })
+        .bindTooltip('Ⓜ ' + r.st[k]).addTo(map));
+    });
   });
 
   const markers = {};
@@ -76,14 +82,7 @@
 
   $('#legend').innerHTML = S.map((s, i) => s.move ? `<span class="${s.optional ? 'opt' : ''}"><i style="background:${T.segColors[s.move.seg]}"></i>${CIRCLED[s.move.seg]} ${SHORT[prevPlace(i)]}→${SHORT[s.place]}${s.optional ? '·선택' : ''}</span>` : '').join('');
 
-  // ---------- 요약 ----------
-  const visits = new Set(S.filter((s) => !s.optional && !['station', 'hotel'].includes(s.place)).map((s) => s.place)).size;
-  $('#sec-sum').innerHTML = `
-    <div><small>출발</small><b>나고야역 10:30</b></div>
-    <div><small>마지막</small><b>호텔 · 20:30 이후</b></div>
-    <div><small>주요 방문</small><b>${visits}곳 + 선택 ${S.filter((s) => s.optional).length}</b></div>
-    <div><small>예상 소요</small><b>약 10시간</b></div>
-    <a class="resv wide" href="#p-mutsumi" data-open="mutsumi">✅ 무츠미 본점 · 12/12 <b>17:30–19:00</b> · 2명 예약 확정</a>`;
+  $('#sec-sum').innerHTML = `<a class="resv" href="#p-mutsumi" data-open="mutsumi">✅ 무츠미 본점 · 12/12 <b>17:30–19:00</b> · 2명 예약 확정</a>`;
 
   // ---------- 렌더 ----------
   function renderTop() {
@@ -95,7 +94,7 @@
     $('#next').innerHTML = `<div class="nx-main"><span class="nx-tag">NEXT</span>
       <button class="nx-name" data-jump="${s.id}">${p.icon} ${p.name}</button>
       <span class="nx-time">${timeTxt(s)}</span>${late ? `<span class="late">+${late}분 지연</span>` : ''}</div>
-      ${s.move ? `<div class="nx-sub"><span>${modeTxt(s.move.mode)} ${s.move.dur} · ${s.move.from ? SHORT[s.move.from] : '현재 위치'} → ${SHORT[s.place]}</span>${dirBtn(s)}</div>` : ''}`;
+      ${s.move ? `<div class="nx-sub"><span>${modeTxt(s.move.mode)} ${s.move.dur} · ${s.move.from ? SHORT[s.move.from] : '현재 위치'} → ${SHORT[s.place]}${rideTxt(s.move) ? `<br>${rideTxt(s.move)}` : ''}</span>${dirBtn(s)}</div>` : ''}`;
   }
 
   function render() {
@@ -106,7 +105,8 @@
       const p = P[s.place];
       const move = s.move ? `<li class="mv${s.optional ? ' opt' : ''}" style="--c:${T.segColors[s.move.seg]}">
         <span class="seg">${CIRCLED[s.move.seg]}</span>
-        <span class="mvtxt">${modeTxt(s.move.mode)} ${s.move.dur}<small>${s.move.time ? s.move.time + ' · ' : ''}${s.move.from ? SHORT[s.move.from] : '현재 위치'}→${SHORT[s.place]}</small></span>
+        <span class="mvtxt">${modeTxt(s.move.mode)} ${s.move.dur}<small>${s.move.time ? s.move.time + ' · ' : ''}${s.move.from ? SHORT[s.move.from] : '현재 위치'}→${SHORT[s.place]}</small>
+          ${s.move.steps ? `<ol class="steps">${s.move.steps.map((t) => `<li>${t}</li>`).join('')}</ol>` : ''}</span>
         ${dirBtn(s)}</li>` : '';
       const cls = ['st', done[s.id] && 'done', i === ni && 'next', s.optional && 'opt'].filter(Boolean).join(' ');
       return `${move}<li class="${cls}" id="t-${s.id}">

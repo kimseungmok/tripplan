@@ -51,7 +51,7 @@ window.TRIP = {
         '대형 생 전나무 트리 · 독일식 음식·음료 · 크리스마스 소품',
         '🎅 산타 촬영: 토·일 엔젤 광장(EDION 북쪽 약 170m), 하루 5회, 회차당 선착순 50팀'],
       check: ['운영시간 (2025년 토·일 11:00–21:00, 2026년은 공식 확인)', '산타 촬영 회차별 시간',
-        '오스→EDION 이동시간이 일정에 없음 (실제 마켓 시간 약 20분)'],
+        '지하철 이동으로 실제 마켓 시간 약 25분 (16:44–17:10)'],
       links: [['행사 안내', 'https://bestcalendar.jp/press/166030']]
     },
     mutsumi: {
@@ -83,28 +83,44 @@ window.TRIP = {
   },
 
   // 정류장(체크 대상)과 그 직전 이동 구간. seg = 지도 구간 번호/색
+  // 지하철 시각·번선: 駅すぱあと 토요일 시간표(2026/10/24 개정), 운임: ekitan, 도보: OSM 보행 경로
   stops: [
     { id: 's0', place: 'station', start: '10:30', label: '나고야역 도착', check: '나고야역 도착' },
     { id: 's1', place: 'hanaoka', start: '11:00', end: '11:15', label: '웨이팅 접수', check: '하나오카 웨이팅 접수',
-      move: { seg: 1, mode: 'transit', from: 'station', time: '10:30–11:00', dur: '30분' } },
+      move: { seg: 1, mode: 'transit', from: 'station', time: '10:30–11:00', dur: '약 20분', steps: [
+        '🚇 東山線 <b>1번선</b> 藤が丘행 <b>10:38</b> (다음 10:42·10:47)',
+        '名古屋 → 栄 2정거장 4분 · <b>210엔</b>',
+        '🚶 栄 <b>8번 출구</b> → 도보 8분 (570m)'] } },
     { id: 's2', place: 'hotel', start: '11:30', end: '11:40', label: '짐 보관', check: '호텔 짐 보관',
-      move: { seg: 2, mode: 'walk', from: 'hanaoka', time: '11:15–11:30', dur: '15분' } },
+      move: { seg: 2, mode: 'walk', from: 'hanaoka', time: '11:15–11:30', dur: '도보 9분 (640m)' } },
     { id: 's3', place: 'hanaoka', start: '12:00', end: '13:00', label: '점심 · 대기에 따라 변동', check: '하나오카 식사 완료',
-      move: { seg: 3, mode: 'walk', from: 'hotel', time: '11:40–12:00', dur: '이동+대기' } },
+      move: { seg: 3, mode: 'walk', from: 'hotel', time: '11:40–12:00', dur: '도보 9분 (640m) + 대기' } },
     { id: 's4', place: 'castle', start: '13:30', end: '15:00', label: '관광 90분', check: '나고야성 관광 완료',
-      move: { seg: 4, mode: 'transit', from: 'hanaoka', time: '13:00–13:30', dur: '30분' } },
+      move: { seg: 4, mode: 'transit', from: 'hanaoka', time: '13:00–13:30', dur: '약 28분', steps: [
+        '🚶 栄역까지 도보 8분',
+        '🚇 名城線 右回り <b>4번선</b> <b>13:12</b> (다음 13:17)',
+        '栄 → 名古屋城 2정거장 3분 · <b>210엔</b>',
+        '🚶 <b>7번 출구</b> → 혼마루고텐 도보 13분 (1km)'] } },
     { id: 's5', place: 'osu', start: '15:30', end: '16:30', label: '60분', check: 'TOP CARD 방문 완료',
-      move: { seg: 5, mode: 'transit', from: 'castle', time: '15:00–15:30', dur: '30분' } },
+      move: { seg: 5, mode: 'transit', from: 'castle', time: '15:00–15:30', dur: '약 31분', steps: [
+        '🚶 名古屋城역 7번 출구까지 도보 13분',
+        '🚇 名城線 左回り <b>1번선</b> <b>15:18</b> 名古屋港행 (15:13은 빠듯)',
+        '名古屋城 → 上前津 4정거장 약 7분 · <b>210엔</b>',
+        '🚶 上前津 → TOP CARD 도보 6분 (470m)'] } },
     { id: 's6', place: 'edion', start: '16:30', end: '17:10', label: '크리스마스 마켓', check: 'EDION 크리스마스 마켓 방문',
-      move: { seg: 6, mode: 'transit', from: 'osu', time: '16:30–', dur: '⚠ 시간 미배정' } },
+      move: { seg: 6, mode: 'transit', from: 'osu', time: '16:30–16:44', dur: '약 14분', steps: [
+        '🚶 上前津역까지 도보 6분',
+        '🚇 名城線 右回り <b>2번선</b> <b>16:38</b> (다음 16:43)',
+        '上前津 → 矢場町 1정거장 · <b>210엔</b>',
+        '🚶 矢場町 <b>6번 출구</b> → 마켓 도보 3분'] } },
     { id: 's7', place: 'mutsumi', start: '17:30', end: '19:00', label: '예약 확정', check: '무츠미 식사 완료', reserve: true,
-      move: { seg: 7, mode: 'walk', from: 'edion', time: '17:10–17:30', dur: '예약에 맞춰' } },
+      move: { seg: 7, mode: 'walk', from: 'edion', time: '17:10–17:30', dur: '도보 8분 (620m)' } },
     { id: 's8', place: 'chunichi', start: '19:00', label: '선택 방문', check: '중일빌딩 방문 여부 결정', optional: true,
-      move: { seg: 8, mode: 'walk', from: 'mutsumi', time: '19:00–', dur: '' } },
+      move: { seg: 8, mode: 'walk', from: 'mutsumi', time: '19:00–', dur: '도보 12분 (880m)' } },
     { id: 's9', place: 'park', start: '이후', label: '선택 방문', check: '히사야오오도오리공원 방문 여부 결정', optional: true,
-      move: { seg: 9, mode: 'walk', from: 'chunichi', time: '', dur: '' } },
+      move: { seg: 9, mode: 'walk', from: 'chunichi', time: '', dur: '도보 9분 (700m)' } },
     { id: 's10', place: 'hotel', start: '마지막', label: '복귀 · 시간 미정', check: '호텔 복귀',
-      move: { seg: 10, mode: 'walk', from: null, time: '', dur: '현재 위치에서' } }
+      move: { seg: 10, mode: 'walk', from: null, time: '', dur: '공원에서 도보 9분 (650m)' } }
   ],
 
   segColors: { 1: '#2b6cdf', 2: '#8a8f98', 3: '#8a8f98', 4: '#1f8a4c', 5: '#e07b00', 6: '#7b4bc4',

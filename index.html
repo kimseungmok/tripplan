@@ -22,7 +22,7 @@
   <section id="sec-map" aria-label="전체 지도">
     <div id="map"></div>
     <div id="legend" class="legend"></div>
-    <p class="note">선은 방문 순서 안내선이며 실제 경로가 아닙니다. 경로는 각 구간의 <b>길찾기</b>로 확인하세요.</p>
+    <p class="note">실선 = 실제 도보 경로 · 굵은 점선 = 지하철(경유역 Ⓜ 연결) · 지하철 시각은 토요일 시간표 기준</p>
   </section>
 
   <section id="sec-sum" class="sum" aria-label="여행 요약"></section>
@@ -55,6 +55,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data.js"></script>
+<script src="routes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
